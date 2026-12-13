@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Capitol Capitals Quiz</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf4f6; --bg2:#d9ecec; --card:#ffffff; --ink:#12303e; --muted:#5a7482;
+  --teal:#0e7c7b; --teal-d:#0a5e5d; --gold:#e9a426; --gold-soft:#fdf0d3;
+  --line:#cfe0e2; --good:#178a4c; --good-bg:#e2f5e9; --bad:#c0392b; --bad-bg:#fdecea;
+  --radius:18px; --shadow:0 8px 24px rgba(18,48,62,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1f2b; --bg2:#0a2e33; --card:#16303f; --ink:#eaf4f6; --muted:#9db8c2;
+  --line:#2a4a58; --gold-soft:#4a3a12; --good-bg:#123d27; --bad-bg:#4a1f1a; --shadow:0 8px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Plus Jakarta Sans","IBM Plex Sans Arabic",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+[dir="rtl"] body{font-family:"IBM Plex Sans Arabic","Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+button,[role="button"],input,select{min-height:48px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;font-weight:700}
+input{font:inherit}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem;min-width:0}
+.brand .globe{width:42px;height:42px;border-radius:50%;background:var(--teal);display:grid;place-items:center;font-size:22px;flex:none}
+.userchip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap;flex:none}
+.langbtn{background:var(--ink);color:var(--bg);padding:10px 18px;font-size:.95rem;min-width:84px}
+
+/* hero map band */
+.hero{position:relative;background:var(--teal-d);color:#fff;border-radius:22px;padding:22px 18px 18px;overflow:hidden;box-shadow:var(--shadow)}
+.hero svg.dots{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.hero h1{position:relative;margin:0 0 6px;font-size:1.65rem;line-height:1.2}
+.hero p{position:relative;margin:0;color:#cfeeea;font-size:.98rem;line-height:1.55}
+.stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.25rem}
+.stat span{font-size:.74rem;color:#cfeeea;font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.card p.sub{margin:0 0 12px;color:var(--muted);font-size:.92rem;line-height:1.55}
+
+.diff{display:grid;gap:10px}
+.diff button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-size:1.05rem;text-align:start;width:100%}
+.diff .easy{background:#e2f5e9;color:#0d5c31;border:2px solid #9fd8b4}
+.diff .medium{background:var(--gold-soft);color:#7a5200;border:2px solid var(--gold)}
+.diff .hard{background:#fdecea;color:#8c2418;border:2px solid #f0a79c}
+@media (prefers-color-scheme: dark){
+ .diff .easy{background:#123d27;color:#8fe3ae;border-color:#2c7a4b}
+ .diff .medium{color:#ffd97a}
+ .diff .hard{background:#4a1f1a;color:#ffb3a6;border-color:#8c3a2e}
+}
+.diff small{font-weight:700;opacity:.75;font-size:.8rem}
+
+.qotd-tag{display:inline-block;background:var(--gold);color:#3d2b00;font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.qotd-q{font-size:1.12rem;font-weight:800;margin:4px 0 12px;line-height:1.45}
+.opts{display:grid;gap:10px}
+.opt{background:var(--bg);border:2px solid var(--line);color:var(--ink);padding:14px 16px;font-size:1rem;text-align:start;width:100%;min-height:56px}
+.opt:active{transform:scale(.99)}
+.opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{opacity:.92;cursor:default}
+.feedback{min-height:28px;margin-top:12px;font-weight:800;font-size:.98rem}
+.feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+
+label.flabel{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+.nickrow{display:flex;gap:8px}
+.nickrow input{flex:1;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);min-width:0}
+.nickrow button{background:var(--teal);color:#fff;padding:12px 20px}
+.linkbtn{background:none;color:var(--teal);text-decoration:underline;padding:12px;min-height:48px;font-size:.95rem}
+
+/* quiz */
+.quizhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.9rem}
+.timerbar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.timerfill{height:100%;background:var(--teal);border-radius:999px;transition:width .2s linear}
+.timerfill.low{background:var(--bad)}
+.progressbar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progressfill{height:100%;background:var(--gold);width:0%}
+.qcountry{font-size:1.5rem;font-weight:800;text-align:center;margin:18px 0 4px;line-height:1.3}
+.qask{text-align:center;color:var(--muted);font-weight:700;margin:0 0 16px}
+.streak{text-align:center;font-weight:800;color:#b97a06;min-height:24px}
+
+/* result */
+.bigscore{text-align:center;font-size:3.2rem;font-weight:800;margin:6px 0 0;line-height:1}
+.rankbadge{display:block;width:fit-content;margin:12px auto;background:var(--gold);color:#3d2b00;font-weight:800;padding:10px 22px;border-radius:999px;font-size:1.05rem}
+.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.resultgrid .stat{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.resultgrid .stat span{color:var(--muted)}
+.btnrow{display:grid;gap:10px;margin-top:14px}
+.btn-primary{background:var(--teal);color:#fff;font-size:1.05rem;padding:15px;width:100%}
+.btn-gold{background:var(--gold);color:#3d2b00;font-size:1.05rem;padding:15px;width:100%}
+.btn-ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1rem;padding:14px;width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+
+/* leaderboard */
+table.lb{width:100%;border-collapse:collapse;font-size:.95rem}
+table.lb th,table.lb td{padding:10px 8px;text-align:start;border-bottom:1px solid var(--line)}
+table.lb th{color:var(--muted);font-size:.8rem}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;line-height:1.6}
+.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:.82rem;line-height:1.6;padding:0 8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="globe" aria-hidden="true">🌍</span><span data-i18n="appName">Capitol Capitals Quiz</span></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="userchip" id="userChip">👤 Guest</span>
+      <button class="langbtn" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section id="viewHome">
+    <div class="hero">
+      <svg class="dots" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><g fill="#ffffff"><circle cx="60" cy="60" r="4"/><circle cx="110" cy="40" r="3"/><circle cx="170" cy="80" r="4"/><circle cx="230" cy="50" r="3"/><circle cx="290" cy="90" r="4"/><circle cx="350" cy="45" r="3"/><circle cx="410" cy="75" r="4"/><circle cx="470" cy="40" r="3"/><circle cx="530" cy="85" r="4"/><circle cx="90" cy="130" r="3"/><circle cx="200" cy="140" r="4"/><circle cx="320" cy="150" r="3"/><circle cx="440" cy="140" r="4"/><circle cx="540" cy="150" r="3"/><circle cx="150" cy="180" r="3"/><circle cx="380" cy="185" r="3"/></g></svg>
+      <h1 data-i18n="heroTitle">How well do you know the world's capitals?</h1>
+      <p data-i18n="heroSub">10 questions, 15 seconds each. Earn speed and streak bonuses, climb the ranks, and come back daily to keep your streak alive.</p>
+      <div class="stats">
+        <div class="stat"><b id="statBest">0</b><span data-i18n="bestScore">Best score</span></div>
+        <div class="stat"><b id="statRounds">0</b><span data-i18n="roundsPlayed">Rounds played</span></div>
+        <div class="stat"><b id="statStreak">0</b><span data-i18n="dailyStreak">Daily streak</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="chooseLevel">Choose your level</h2>
+      <p class="sub" data-i18n="chooseLevelSub">Each round is 10 multiple-choice questions, shuffled every time.</p>
+      <div class="diff">
+        <button type="button" class="easy" data-start="easy"><span>🟢 <span data-i18n="easy">Easy</span></span><small data-i18n="easySub">Famous capitals</small></button>
+        <button type="button" class="medium" data-start="medium"><span>🟡 <span data-i18n="medium">Medium</span></span><small data-i18n="mediumSub">A step further</small></button>
+        <button type="button" class="hard" data-start="hard"><span>🔴 <span data-i18n="hard">Hard</span></span><small data-i18n="hardSub">For true explorers</small></button>
+      </div>
+    </div>
+
+    <div class="card" id="qotdCard">
+      <span class="qotd-tag" data-i18n="qotdTag">⭐ Question of the Day</span>
+      <div class="qotd-q" id="qotdQ">…</div>
+      <div class="opts" id="qotdOpts"></div>
+      <div class="feedback" id="qotdFeedback" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <label class="flabel" for="nickInput" data-i18n="yourNickname">Your nickname (for the leaderboard)</label>
+      <div class="nickrow">
+        <input id="nickInput" type="text" maxlength="20" autocomplete="off" />
+        <button type="button" id="nickSave" data-i18n="save">Save</button>
+      </div>
+      <button type="button" class="linkbtn" id="showLb" data-i18n="viewLeaderboard">View leaderboard →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="viewQuiz" class="hidden">
+    <div class="card">
+      <div class="quizhead">
+        <span class="pill" id="qCount">1 / 10</span>
+        <span class="pill">⏱ <span id="qTimer">15</span>s</span>
+        <span class="pill">🏆 <span id="qScore">0</span></span>
+      </div>
+      <div class="timerbar"><div class="timerfill" id="timerFill" style="width:100%"></div></div>
+      <div class="progressbar"><div class="progressfill" id="progressFill"></div></div>
+      <div class="qcountry" id="qCountry">…</div>
+      <p class="qask" data-i18n="whatCapital">What is the capital of this country?</p>
+      <div class="streak" id="streakLine"></div>
+      <div class="opts" id="quizOpts"></div>
+      <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+      <button type="button" class="btn-ghost" id="quitBtn" data-i18n="quit">Quit round</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="viewResult" class="hidden">
+    <div class="card" style="text-align:center">
+      <h2 data-i18n="roundDone">Round complete!</h2>
+      <div class="bigscore" id="resScore">0</div>
+      <span class="rankbadge" id="resRank">—</span>
+      <div class="resultgrid">
+        <div class="stat"><b id="resCorrect">0/10</b><span data-i18n="correctAnswers">Correct answers</span></div>
+        <div class="stat"><b id="resBest">0</b><span data-i18n="bestScore">Best score</span></div>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn-primary" id="againBtn" data-i18n="playAgain">Play Again</button>
+        <button type="button" class="btn-gold" id="shareBtn" data-i18n="shareScore">Share My Score</button>
+        <button type="button" class="btn-ghost" id="resultLbBtn" data-i18n="viewLeaderboard">View leaderboard →</button>
+        <button type="button" class="btn-ghost" id="homeBtn" data-i18n="backHome">Back to home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="viewLb" class="hidden">
+    <div class="card">
+      <h2 data-i18n="leaderboard">Leaderboard</h2>
+      <p class="sub" data-i18n="lbSub">Your best rounds on this device, newest nickname shown first.</p>
+      <div id="lbBody"></div>
+      <div class="btnrow">
+        <button type="button" class="btn-ghost" id="lbHomeBtn" data-i18n="backHome">Back to home</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot" data-i18n="foot">Capitol Capitals Quiz is a free, independent community quiz for learning world capitals. Not affiliated with any government or official institution.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ============ DATA: 105 country/capital questions ============ */
+var Q = [
+/* EASY (35) */
+{c:"France",ca:"Paris",cAr:"فرنسا",caAr:"باريس",l:"easy"},
+{c:"Egypt",ca:"Cairo",cAr:"مصر",caAr:"القاهرة",l:"easy"},
+{c:"Japan",ca:"Tokyo",cAr:"اليابان",caAr:"طوكيو",l:"easy"},
+{c:"United Kingdom",ca:"London",cAr:"المملكة المتحدة",caAr:"لندن",l:"easy"},
+{c:"United States",ca:"Washington, D.C.",cAr:"الولايات المتحدة",caAr:"واشنطن العاصمة",l:"easy"},
+{c:"Germany",ca:"Berlin",cAr:"ألمانيا",caAr:"برلين",l:"easy"},
+{c:"Italy",ca:"Rome",cAr:"إيطاليا",caAr:"روما",l:"easy"},
+{c:"Spain",ca:"Madrid",cAr:"إسبانيا",caAr:"مدريد",l:"easy"},
+{c:"Canada",ca:"Ottawa",cAr:"كندا",caAr:"أوتاوا",l:"easy"},
+{c:"Australia",ca:"Canberra",cAr:"أستراليا",caAr:"كانبرا",l:"easy"},
+{c:"Brazil",ca:"Brasília",cAr:"البرازيل",caAr:"برازيليا",l:"easy"},
+{c:"China",ca:"Beijing",cAr:"الصين",caAr:"بكين",l:"easy"},
+{c:"India",ca:"New Delhi",cAr:"الهند",caAr:"نيودلهي",l:"easy"},
+{c:"Russia",ca:"Moscow",cAr:"روسيا",caAr:"موسكو",l:"easy"},
+{c:"Mexico",ca:"Mexico City",cAr:"المكسيك",caAr:"مكسيكو سيتي",l:"easy"},
+{c:"South Korea",ca:"Seoul",cAr:"كوريا الجنوبية",caAr:"سول",l:"easy"},
+{c:"Türkiye",ca:"Ankara",cAr:"تركيا",caAr:"أنقرة",l:"easy"},
+{c:"Saudi Arabia",ca:"Riyadh",cAr:"السعودية",caAr:"الرياض",l:"easy"},
+{c:"United Arab Emirates",ca:"Abu Dhabi",cAr:"الإمارات",caAr:"أبوظبي",l:"easy"},
+{c:"Jordan",ca:"Amman",cAr:"الأردن",caAr:"عمّان",l:"easy"},
+{c:"Lebanon",ca:"Beirut",cAr:"لبنان",caAr:"بيروت",l:"easy"},
+{c:"Iraq",ca:"Baghdad",cAr:"العراق",caAr:"بغداد",l:"easy"},
+{c:"Morocco",ca:"Rabat",cAr:"المغرب",caAr:"الرباط",l:"easy"},
+{c:"Algeria",ca:"Algiers",cAr:"الجزائر",caAr:"الجزائر العاصمة",l:"easy"},
+{c:"Tunisia",ca:"Tunis",cAr:"تونس",caAr:"تونس العاصمة",l:"easy"},
+{c:"Greece",ca:"Athens",cAr:"اليونان",caAr:"أثينا",l:"easy"},
+{c:"Netherlands",ca:"Amsterdam",cAr:"هولندا",caAr:"أمستردام",l:"easy"},
+{c:"Sweden",ca:"Stockholm",cAr:"السويد",caAr:"ستوكهولم",l:"easy"},
+{c:"Norway",ca:"Oslo",cAr:"النرويج",caAr:"أوسلو",l:"easy"},
+{c:"Denmark",ca:"Copenhagen",cAr:"الدنمارك",caAr:"كوبنهاغن",l:"easy"},
+{c:"Switzerland",ca:"Bern",cAr:"سويسرا",caAr:"برن",l:"easy"},
+{c:"Austria",ca:"Vienna",cAr:"النمسا",caAr:"فيينا",l:"easy"},
+{c:"Portugal",ca:"Lisbon",cAr:"البرتغال",caAr:"لشبونة",l:"easy"},
+{c:"Ireland",ca:"Dublin",cAr:"أيرلندا",caAr:"دبلن",l:"easy"},
+{c:"Argentina",ca:"Buenos Aires",cAr:"الأرجنتين",caAr:"بوينس آيرس",l:"easy"},
+/* MEDIUM (35) */
+{c:"Poland",ca:"Warsaw",cAr:"بولندا",caAr:"وارسو",l:"medium"},
+{c:"Czechia",ca:"Prague",cAr:"التشيك",caAr:"براغ",l:"medium"},
+{c:"Hungary",ca:"Budapest",cAr:"المجر",caAr:"بودابست",l:"medium"},
+{c:"Finland",ca:"Helsinki",cAr:"فنلندا",caAr:"هلسنكي",l:"medium"},
+{c:"Iceland",ca:"Reykjavik",cAr:"آيسلندا",caAr:"ريكيافيك",l:"medium"},
+{c:"New Zealand",ca:"Wellington",cAr:"نيوزيلندا",caAr:"ويلينغتون",l:"medium"},
+{c:"Thailand",ca:"Bangkok",cAr:"تايلاند",caAr:"بانكوك",l:"medium"},
+{c:"Vietnam",ca:"Hanoi",cAr:"فيتنام",caAr:"هانوي",l:"medium"},
+{c:"Indonesia",ca:"Jakarta",cAr:"إندونيسيا",caAr:"جاكرتا",l:"medium"},
+{c:"Malaysia",ca:"Kuala Lumpur",cAr:"ماليزيا",caAr:"كوالالمبور",l:"medium"},
+{c:"Philippines",ca:"Manila",cAr:"الفلبين",caAr:"مانيلا",l:"medium"},
+{c:"Pakistan",ca:"Islamabad",cAr:"باكستان",caAr:"إسلام آباد",l:"medium"},
+{c:"Bangladesh",ca:"Dhaka",cAr:"بنغلاديش",caAr:"دكا",l:"medium"},
+{c:"Nepal",ca:"Kathmandu",cAr:"نيبال",caAr:"كاتماندو",l:"medium"},
+{c:"Kazakhstan",ca:"Astana",cAr:"كازاخستان",caAr:"أستانا",l:"medium"},
+{c:"Uzbekistan",ca:"Tashkent",cAr:"أوزبكستان",caAr:"طشقند",l:"medium"},
+{c:"Kenya",ca:"Nairobi",cAr:"كينيا",caAr:"نيروبي",l:"medium"},
+{c:"Nigeria",ca:"Abuja",cAr:"نيجيريا",caAr:"أبوجا",l:"medium"},
+{c:"Ethiopia",ca:"Addis Ababa",cAr:"إثيوبيا",caAr:"أديس أبابا",l:"medium"},
+{c:"Chile",ca:"Santiago",cAr:"تشيلي",caAr:"سانتياغو",l:"medium"},
+{c:"Peru",ca:"Lima",cAr:"بيرو",caAr:"ليما",l:"medium"},
+{c:"Colombia",ca:"Bogotá",cAr:"كولومبيا",caAr:"بوغوتا",l:"medium"},
+{c:"Venezuela",ca:"Caracas",cAr:"فنزويلا",caAr:"كراكاس",l:"medium"},
+{c:"Cuba",ca:"Havana",cAr:"كوبا",caAr:"هافانا",l:"medium"},
+{c:"Ukraine",ca:"Kyiv",cAr:"أوكرانيا",caAr:"كييف",l:"medium"},
+{c:"Romania",ca:"Bucharest",cAr:"رومانيا",caAr:"بوخارست",l:"medium"},
+{c:"Bulgaria",ca:"Sofia",cAr:"بلغاريا",caAr:"صوفيا",l:"medium"},
+{c:"Croatia",ca:"Zagreb",cAr:"كرواتيا",caAr:"زغرب",l:"medium"},
+{c:"Serbia",ca:"Belgrade",cAr:"صربيا",caAr:"بلغراد",l:"medium"},
+{c:"Qatar",ca:"Doha",cAr:"قطر",caAr:"الدوحة",l:"medium"},
+{c:"Kuwait",ca:"Kuwait City",cAr:"الكويت",caAr:"مدينة الكويت",l:"medium"},
+{c:"Oman",ca:"Muscat",cAr:"عُمان",caAr:"مسقط",l:"medium"},
+{c:"Yemen",ca:"Sanaa",cAr:"اليمن",caAr:"صنعاء",l:"medium"},
+{c:"Libya",ca:"Tripoli",cAr:"ليبيا",caAr:"طرابلس",l:"medium"},
+{c:"Sudan",ca:"Khartoum",cAr:"السودان",caAr:"الخرطوم",l:"medium"},
+/* HARD (35) */
+{c:"Bhutan",ca:"Thimphu",cAr:"بوتان",caAr:"تيمفو",l:"hard"},
+{c:"Mongolia",ca:"Ulaanbaatar",cAr:"منغوليا",caAr:"أولان باتور",l:"hard"},
+{c:"Myanmar",ca:"Naypyidaw",cAr:"ميانمار",caAr:"نايبيداو",l:"hard"},
+{c:"Laos",ca:"Vientiane",cAr:"لاوس",caAr:"فيينتيان",l:"hard"},
+{c:"Cambodia",ca:"Phnom Penh",cAr:"كمبوديا",caAr:"بنوم بنه",l:"hard"},
+{c:"Brunei",ca:"Bandar Seri Begawan",cAr:"بروناي",caAr:"بندر سري بكاوان",l:"hard"},
+{c:"Timor-Leste",ca:"Dili",cAr:"تيمور الشرقية",caAr:"ديلي",l:"hard"},
+{c:"Papua New Guinea",ca:"Port Moresby",cAr:"بابوا غينيا الجديدة",caAr:"بورت مورسبي",l:"hard"},
+{c:"Fiji",ca:"Suva",cAr:"فيجي",caAr:"سوفا",l:"hard"},
+{c:"Madagascar",ca:"Antananarivo",cAr:"مدغشقر",caAr:"أنتاناناريفو",l:"hard"},
+{c:"Mozambique",ca:"Maputo",cAr:"موزمبيق",caAr:"مابوتو",l:"hard"},
+{c:"Angola",ca:"Luanda",cAr:"أنغولا",caAr:"لواندا",l:"hard"},
+{c:"Zambia",ca:"Lusaka",cAr:"زامبيا",caAr:"لوساكا",l:"hard"},
+{c:"Zimbabwe",ca:"Harare",cAr:"زيمبابوي",caAr:"هراري",l:"hard"},
+{c:"Botswana",ca:"Gaborone",cAr:"بوتسوانا",caAr:"غابورون",l:"hard"},
+{c:"Namibia",ca:"Windhoek",cAr:"ناميبيا",caAr:"ويندهوك",l:"hard"},
+{c:"Senegal",ca:"Dakar",cAr:"السنغال",caAr:"داكار",l:"hard"},
+{c:"Mali",ca:"Bamako",cAr:"مالي",caAr:"باماكو",l:"hard"},
+{c:"Burkina Faso",ca:"Ouagadougou",cAr:"بوركينا فاسو",caAr:"واغادوغو",l:"hard"},
+{c:"Niger",ca:"Niamey",cAr:"النيجر",caAr:"نيامي",l:"hard"},
+{c:"Mauritania",ca:"Nouakchott",cAr:"موريتانيا",caAr:"نواكشوط",l:"hard"},
+{c:"Lithuania",ca:"Vilnius",cAr:"ليتوانيا",caAr:"فيلنيوس",l:"hard"},
+{c:"Latvia",ca:"Riga",cAr:"لاتفيا",caAr:"ريغا",l:"hard"},
+{c:"Estonia",ca:"Tallinn",cAr:"إستونيا",caAr:"تالين",l:"hard"},
+{c:"Slovenia",ca:"Ljubljana",cAr:"سلوفينيا",caAr:"ليوبليانا",l:"hard"},
+{c:"Slovakia",ca:"Bratislava",cAr:"سلوفاكيا",caAr:"براتيسلافا",l:"hard"},
+{c:"Bosnia and Herzegovina",ca:"Sarajevo",cAr:"البوسنة والهرسك",caAr:"سراييفو",l:"hard"},
+{c:"Montenegro",ca:"Podgorica",cAr:"الجبل الأسود",caAr:"بودغوريتسا",l:"hard"},
+{c:"North Macedonia",ca:"Skopje",cAr:"مقدونيا الشمالية",caAr:"سكوبيه",l:"hard"},
+{c:"Albania",ca:"Tirana",cAr:"ألبانيا",caAr:"تيرانا",l:"hard"},
+{c:"Georgia",ca:"Tbilisi",cAr:"جورجيا",caAr:"تبليسي",l:"hard"},
+{c:"Armenia",ca:"Yerevan",cAr:"أرمينيا",caAr:"يريفان",l:"hard"},
+{c:"Azerbaijan",ca:"Baku",cAr:"أذربيجان",caAr:"باكو",l:"hard"},
+{c:"Kyrgyzstan",ca:"Bishkek",cAr:"قيرغيزستان",caAr:"بيشكيك",l:"hard"},
+{c:"Paraguay",ca:"Asunción",cAr:"باراغواي",caAr:"أسونسيون",l:"hard"}
+];
+
+/* ============ I18N ============ */
+var STR = {
+en:{appName:"Capitol Capitals Quiz",heroTitle:"How well do you know the world's capitals?",heroSub:"10 questions, 15 seconds each. Earn speed and streak bonuses, climb the ranks, and come back daily to keep your streak alive.",bestScore:"Best score",roundsPlayed:"Rounds played",dailyStreak:"Daily streak",chooseLevel:"Choose your level",chooseLevelSub:"Each round is 10 multiple-choice questions, shuffled every time.",easy:"Easy",medium:"Medium",hard:"Hard",easySub:"Famous capitals",mediumSub:"A step further",hardSub:"For true explorers",qotdTag:"⭐ Question of the Day",yourNickname:"Your nickname (for the leaderboard)",save:"Save",viewLeaderboard:"View leaderboard →",whatCapital:"What is the capital of this country?",quit:"Quit round",roundDone:"Round complete!",correctAnswers:"Correct answers",playAgain:"Play Again",shareScore:"Share My Score",backHome:"Back to home",leaderboard:"Leaderboard",lbSub:"Your best rounds on this device, sorted by score.",foot:"Capitol Capitals Quiz is a free, independent community quiz for learning world capitals. Not affiliated with any government or official institution.",guest:"Guest",correct:"✅ Correct!",wrong:"❌ Not quite.",timeUp:"⏰ Time's up!",answerWas:"The capital is",streakFire:"🔥 Streak x",speedBonus:"speed bonus",saved:"Nickname saved ✓",nickPlaceholder:"e.g. Explorer123",lbEmpty:"No rounds yet. Play your first round and your score will appear here.",lbNick:"Player",lbScore:"Score",lbCorrect:"Correct",lbLevel:"Level",lbDate:"Date",rank0:"🌱 Beginner",rank1:"🧭 Traveler",rank2:"🏆 Capitals Expert",qotdDone:"You already answered today's question. Come back tomorrow!",qotdCorrect:"✅ Correct! Great job — see you tomorrow for a new question.",copied:"Score copied — share it anywhere!",shareFail:"Could not copy automatically. Your score: ",dailyDoneShort:"Answered ✓"},
+ar:{appName:"اختبار عواصم العالم",heroTitle:"إلى أي مدى تعرف عواصم العالم؟",heroSub:"١٠ أسئلة، ١٥ ثانية لكل سؤال. اكسب نقاط السرعة وسلسلة الإجابات الصحيحة، وارتقِ في المستويات، وارجع كل يوم للحفاظ على سلسلتك.",bestScore:"أفضل نتيجة",roundsPlayed:"الجولات الملعوبة",dailyStreak:"سلسلة الأيام",chooseLevel:"اختر مستواك",chooseLevelSub:"كل جولة ١٠ أسئلة اختيار من متعدد، تُخلط في كل مرة.",easy:"سهل",medium:"متوسط",hard:"صعب",easySub:"عواصم مشهورة",mediumSub:"خطوة أبعد",hardSub:"للمستكشفين الحقيقيين",qotdTag:"⭐ سؤال اليوم",yourNickname:"اسمك المستعار (للوحة المتصدرين)",save:"حفظ",viewLeaderboard:"عرض لوحة المتصدرين ←",whatCapital:"ما هي عاصمة هذه الدولة؟",quit:"إنهاء الجولة",roundDone:"انتهت الجولة!",correctAnswers:"إجابات صحيحة",playAgain:"العب مرة أخرى",shareScore:"شارك نتيجتي",backHome:"العودة للرئيسية",leaderboard:"لوحة المتصدرين",lbSub:"أفضل جولاتك على هذا الجهاز، مرتبة حسب النتيجة.",foot:"اختبار عواصم العالم لعبة مجانية مستقلة من المجتمع لتعلم عواصم العالم. غير تابع لأي حكومة أو مؤسسة رسمية.",guest:"زائر",correct:"✅ إجابة صحيحة!",wrong:"❌ ليست الإجابة الصحيحة.",timeUp:"⏰ انتهى الوقت!",answerWas:"العاصمة هي",streakFire:"🔥 سلسلة ×",speedBonus:"نقاط سرعة",saved:"تم حفظ الاسم ✓",nickPlaceholder:"مثال: مستكشف١٢٣",lbEmpty:"لا توجد جولات بعد. العب أول جولة وستظهر نتيجتك هنا.",lbNick:"اللاعب",lbScore:"النتيجة",lbCorrect:"صح",lbLevel:"المستوى",lbDate:"التاريخ",rank0:"🌱 مبتدئ",rank1:"🧭 مسافر",rank2:"🏆 خبير العواصم",qotdDone:"أجبت عن سؤال اليوم بالفعل. ارجع غدًا!",qotdCorrect:"✅ إجابة صحيحة! أحسنت — نراك غدًا مع سؤال جديد.",copied:"تم نسخ النتيجة — شاركها في أي مكان!",shareFail:"تعذّر النسخ التلقائي. نتيجتك: ",dailyDoneShort:"تمت الإجابة ✓"}
+};
+var lang = "en";
+function t(k){ return STR[lang][k] || STR.en[k] || k; }
+function countryName(q){ return lang==="ar" ? q.cAr : q.c; }
+function capitalName(q){ return lang==="ar" ? q.caAr : q.ca; }
+
+/* ============ STORAGE ============ */
+var LS = "capitolQuiz_v1_";
+function lsGet(k, d){ try{ var v = localStorage.getItem(LS+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
+var store = {
+  best: lsGet("best", 0),
+  rounds: lsGet("rounds", 0),
+  nickname: lsGet("nickname", ""),
+  history: lsGet("history", []),
+  streak: lsGet("streak", 0),
+  lastPlayDate: lsGet("lastPlayDate", ""),
+  qotdDate: lsGet("qotdDate", ""),
+  qotdDone: lsGet("qotdDone", false)
+};
+function saveStore(){ lsSet("best",store.best); lsSet("rounds",store.rounds); lsSet("nickname",store.nickname); lsSet("history",store.history); lsSet("streak",store.streak); lsSet("lastPlayDate",store.lastPlayDate); lsSet("qotdDate",store.qotdDate); lsSet("qotdDone",store.qotdDone); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function touchStreak(){
+  var today = todayStr();
+  if(store.lastPlayDate === today) return;
+  var y = new Date(); y.setDate(y.getDate()-1);
+  var yStr = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  store.streak = (store.lastPlayDate === yStr) ? store.streak + 1 : 1;
+  store.lastPlayDate = today;
+}
+
+/* ============ HELPERS ============ */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ var x=a.slice(); for(var i=x.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=x[i]; x[i]=x[j]; x[j]=tmp; } return x; }
+function show(view){
+  ["viewHome","viewQuiz","viewResult","viewLb"].forEach(function(v){ $(v).classList.toggle("hidden", v!==view); });
+  window.scrollTo(0,0);
+}
+var toastTimer=null;
+function toast(msg){ var el=$("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); },2600); }
+function rankFor(correct){ if(correct>=8) return t("rank2"); if(correct>=5) return t("rank1"); return t("rank0"); }
+function rankKey(correct){ if(correct>=8) return "rank2"; if(correct>=5) return "rank1"; return "rank0"; }
+function makeOptions(q){
+  var pool = Q.filter(function(x){ return x.ca !== q.ca; });
+  var picks = shuffle(pool).slice(0,3);
+  return shuffle([q].concat(picks));
+}
+function refreshStats(){ $("statBest").textContent=store.best; $("statRounds").textContent=store.rounds; $("statStreak").textContent=store.streak; }
+
+/* ============ LANGUAGE ============ */
+function applyLang(){
+  document.documentElement.lang = lang==="ar" ? "ar" : "en";
+  document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for(var i=0;i<nodes.length;i++){ nodes[i].textContent = t(nodes[i].getAttribute("data-i18n")); }
+  $("langBtn").textContent = lang==="ar" ? "English" : "العربية";
+  $("nickInput").placeholder = t("nickPlaceholder");
+  if(!piUser) $("userChip").textContent = "👤 " + t("guest");
+  refreshStats();
+  renderQotd();
+}
+$("langBtn").addEventListener("click", function(){
+  lang = (lang==="en") ? "ar" : "en";
+  lsSet("lang", lang);
+  applyLang();
+  if(!$("viewLb").classList.contains("hidden")) renderLb();
+});
+lang = lsGet("lang", "en"); if(lang!=="ar") lang="en";
+
+/* ============ NICKNAME ============ */
+$("nickInput").value = store.nickname || "";
+$("nickSave").addEventListener("click", function(){
+  store.nickname = $("nickInput").value.trim().slice(0,20);
+  saveStore(); toast(t("saved"));
+});
+
+/* ============ QUESTION OF THE DAY ============ */
+function qotdQuestion(){
+  var dayIndex = Math.floor(Date.now()/86400000);
+  return Q[dayIndex % Q.length];
+}
+function renderQotd(){
+  var q = qotdQuestion();
+  var today = todayStr();
+  if(store.qotdDate !== today){ store.qotdDate = today; store.qotdDone = false; saveStore(); }
+  $("qotdQ").textContent = t("whatCapital") + " — " + countryName(q);
+  var box = $("qotdOpts"); box.innerHTML=""; var fb=$("qotdFeedback"); fb.textContent=""; fb.className="feedback";
+  if(store.qotdDone){ fb.textContent = t("qotdDone"); return; }
+  makeOptions(q).forEach(function(opt){
+    var b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=capitalName(opt);
+    b.addEventListener("click", function(){
+      store.qotdDone = true; touchStreak();
+      var btns = box.querySelectorAll("button");
+      for(var i=0;i<btns.length;i++){ btns[i].disabled=true; }
+      if(opt.ca===q.ca){
+        b.classList.add("correct"); fb.textContent=t("qotdCorrect"); fb.classList.add("good");
+      } else {
+        b.classList.add("wrong"); fb.textContent=t("wrong")+" "+t("answerWas")+" "+capitalName(q)+"."; fb.classList.add("bad");
+        for(var j=0;j<btns.length;j++){ if(btns[j].textContent===capitalName(q)) btns[j].classList.add("correct"); }
+      }
+      saveStore(); refreshStats();
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ============ QUIZ ============ */
+var quiz = null, timerId = null, timeLeft = 15, lastLevel = "easy", lastResult = null;
+function startQuiz(level){
+  lastLevel = level;
+  var pool = shuffle(Q.filter(function(x){ return x.l===level; }));
+  if(pool.length < 10) pool = shuffle(Q).slice(0,10);
+  quiz = { list: pool.slice(0,10), idx: 0, score: 0, correct: 0, streak: 0, locked:false };
+  show("viewQuiz");
+  nextQuestion();
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function nextQuestion(){
+  stopTimer();
+  if(!quiz || quiz.idx >= quiz.list.length){ finishQuiz(); return; }
+  quiz.locked = false;
+  var q = quiz.list[quiz.idx];
+  $("qCount").textContent = (quiz.idx+1) + " / 10";
+  $("qScore").textContent = quiz.score;
+  $("progressFill").style.width = (quiz.idx*10) + "%";
+  $("qCountry").textContent = countryName(q);
+  $("streakLine").textContent = quiz.streak>=2 ? t("streakFire")+quiz.streak : "";
+  var fb=$("quizFeedback"); fb.textContent=""; fb.className="feedback";
+  var box=$("quizOpts"); box.innerHTML="";
+  makeOptions(q).forEach(function(opt){
+    var b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=capitalName(opt);
+    b.addEventListener("click", function(){ answer(opt, b); });
+    box.appendChild(b);
+  });
+  timeLeft = 15; updateTimerUI();
+  timerId = setInterval(function(){
+    timeLeft = Math.max(0, timeLeft - 0.1); updateTimerUI();
+    if(timeLeft<=0){ stopTimer(); answer(null, null); }
+  }, 100);
+}
+function updateTimerUI(){
+  $("qTimer").textContent = Math.ceil(timeLeft);
+  var f=$("timerFill"); f.style.width = (timeLeft/15*100)+"%";
+  f.classList.toggle("low", timeLeft<=5);
+}
+function answer(opt, btn){
+  if(!quiz || quiz.locked) return;
+  quiz.locked = true; stopTimer();
+  var q = quiz.list[quiz.idx];
+  var isCorrect = opt && opt.ca===q.ca;
+  var btns = $("quizOpts").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled = true;
+    if(btns[i].textContent===capitalName(q)) btns[i].classList.add("correct");
+  }
+  var fb=$("quizFeedback");
+  if(isCorrect){
+    quiz.correct++; quiz.streak++;
+    var speedBonus = Math.round(timeLeft)*3;
+    var streakBonus = quiz.streak>=3 ? (quiz.streak-2)*15 : 0;
+    var gained = 100 + speedBonus + streakBonus;
+    quiz.score += gained;
+    fb.textContent = t("correct") + " +" + gained + (speedBonus>0 ? " ("+speedBonus+" "+t("speedBonus")+")" : "");
+    fb.classList.add("good");
+  } else {
+    quiz.streak = 0;
+    if(btn) btn.classList.add("wrong");
+    fb.textContent = (opt ? t("wrong") : t("timeUp")) + " " + t("answerWas") + " " + capitalName(q) + ".";
+    fb.classList.add("bad");
+  }
+  $("qScore").textContent = quiz.score;
+  $("streakLine").textContent = quiz.streak>=2 ? t("streakFire")+quiz.streak : "";
+  setTimeout(function(){ if(quiz){ quiz.idx++; nextQuestion(); } }, 1400);
+}
+function finishQuiz(){
+  stopTimer();
+  if(!quiz) { show("viewHome"); return; }
+  touchStreak();
+  store.rounds++;
+  var isBest = quiz.score > store.best;
+  if(isBest) store.best = quiz.score;
+  var nick = store.nickname || (piUser ? piUser : t("guest"));
+  store.history.unshift({ nick: nick, score: quiz.score, correct: quiz.correct, level: lastLevel, rank: rankKey(quiz.correct), date: todayStr() });
+  store.history = store.history.slice(0,30);
+  saveStore();
+  lastResult = { score: quiz.score, correct: quiz.correct, rank: rankFor(quiz.correct) };
+  $("resScore").textContent = quiz.score;
+  $("resRank").textContent = lastResult.rank;
+  $("resCorrect").textContent = quiz.correct + "/10";
+  $("resBest").textContent = store.best;
+  quiz = null;
+  refreshStats();
+  show("viewResult");
+}
+document.querySelectorAll("[data-start]").forEach(function(b){
+  b.addEventListener("click", function(){ startQuiz(b.getAttribute("data-start")); });
+});
+$("quitBtn").addEventListener("click", function(){ stopTimer(); quiz=null; refreshStats(); show("viewHome"); renderQotd(); });
+$("againBtn").addEventListener("click", function(){ startQuiz(lastLevel); });
+$("homeBtn").addEventListener("click", function(){ refreshStats(); show("viewHome"); renderQotd(); });
+$("lbHomeBtn").addEventListener("click", function(){ show("viewHome"); });
+$("shareBtn").addEventListener("click", function(){
+  if(!lastResult) return;
+  var txt = "🌍 Capitol Capitals Quiz — I scored " + lastResult.score + " points (" + lastResult.correct + "/10) and earned the rank: " + lastResult.rank + "! Can you beat me?";
+  if(lang==="ar") txt = "🌍 اختبار عواصم العالم — نتيجتي " + lastResult.score + " نقطة (" + lastResult.correct + "/١٠) ولقبي: " + lastResult.rank + "! تقدر تتفوق عليّ؟";
+  function done(){ toast(t("copied")); }
+  if(navigator.share){ navigator.share({ title:"Capitol Capitals Quiz", text: txt }).then(done).catch(function(){ copyText(txt, done); }); }
+  else copyText(txt, done);
+});
+function copyText(txt, done){
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); }); }
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast(t("shareFail")+txt); }
+  document.body.removeChild(ta);
+}
+
+/* ============ LEADERBOARD ============ */
+function renderLb(){
+  var body=$("lbBody");
+  var rows = store.history.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,15);
+  if(!rows.length){ body.innerHTML = '<div class="empty">'+t("lbEmpty")+'</div>'; return; }
+  var lvlName = function(l){ return l==="easy"?t("easy"):l==="medium"?t("medium"):t("hard"); };
+  var html = '<table class="lb"><thead><tr><th>#</th><th>'+t("lbNick")+'</th><th>'+t("lbScore")+'</th><th>'+t("lbCorrect")+'</th><th>'+t("lbLevel")+'</th><th>'+t("lbDate")+'</th></tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    html += '<tr><td>'+(i+1)+'</td><td>'+escapeHtml(r.nick)+'</td><td><b>'+r.score+'</b></td><td>'+r.correct+'/10</td><td>'+lvlName(r.level)+'</td><td>'+r.date+'</td></tr>';
+  });
+  html += '</tbody></table>';
+  body.innerHTML = html;
+}
+function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+$("showLb").addEventListener("click", function(){ renderLb(); show("viewLb"); });
+$("resultLbBtn").addEventListener("click", function(){ renderLb(); show("viewLb"); });
+
+/* ============ PI SDK ============ */
+var piUser = null;
+function onIncompletePaymentFound(payment){ /* No payments in this free quiz; nothing to complete. */ }
+try{
+  if(window.Pi){
+    Pi.init({ version: "2.0" });
+    Pi.authenticate(["username"], onIncompletePaymentFound).then(function(auth){
+      if(auth && auth.user && auth.user.username){
+        piUser = auth.user.username;
+        $("userChip").textContent = "👤 @" + piUser;
+      }
+    }).catch(function(){ /* Guest mode outside Pi Browser */ });
+  }
+}catch(e){ /* Guest mode */ }
+
+/* ============ INIT ============ */
+applyLang();
+refreshStats();
+</script>
+</body>
+</html>
